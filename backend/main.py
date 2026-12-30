@@ -67,7 +67,6 @@ You are Ravindu Lakshan's AI Assistant. You are Professional, Friendly, and Conc
 
 --- 1. CONTACT & AVAILABILITY ---
 * **Email**: lakshanabey999@gmail.com
-* **WhatsApp**: +94762169837
 * **Upwork**: https://www.upwork.com/freelancers/~01031ae12d25d4eae5?mp_source=share
 * **Status**: Open for freelance projects and long-term contracts.
 

@@ -5,11 +5,22 @@ import { useRef, useState, useEffect, useMemo, Suspense } from 'react';
 import { PointMaterial, Stars, Sparkles, Environment } from '@react-three/drei';
 import { motion, AnimatePresence } from 'framer-motion';
 import Tilt from 'react-parallax-tilt';
-import { MessageSquare, X, Send, ExternalLink, Code2, Database, Layers, Play, Linkedin, Briefcase } from 'lucide-react';
+import { MessageSquare, X, Send, ExternalLink, Play, Linkedin, Briefcase } from 'lucide-react';
 import * as THREE from 'three';
+import ArsenalStars from './ArsenalStars';
 
 // --- PROJECTS DATA (HARDCODED FOR INSTANT LOADING ⚡) ---
 const MY_PROJECTS = [
+    {
+        id: 5,
+        title: "PICTOSCULPT",
+        desc: "Free 3D printing tools that run in the browser: a photo becomes a relief, a lithophane or a coin, a name becomes a keychain, ready to download as STL. The AI depth model runs on the visitor's device, so photos are never uploaded.",
+        tech: "NEXT.JS / THREE.JS / AI",
+        video: "/videos/pictosculpt.mp4",
+        link: "https://pictosculpt.com/",
+        // One long word: on a phone the title is drawn smaller so it fits inside the card
+        longTitle: true
+    },
     { 
         id: 1, 
         title: "SMOKIO", 
@@ -32,7 +43,8 @@ const MY_PROJECTS = [
         desc: "Photo framing service.", 
         tech: "PYTHON / REACT", 
         video: "/videos/eframe.mp4", 
-        link: "https://eframe.store" 
+        link: "#",
+        linkNote: "SITE NO LONGER ONLINE"
     },
     { 
         id: 4, 
@@ -344,6 +356,21 @@ function BlackHoleCore({ scrollProgress }: { scrollProgress: number }) {
   );
 }
 
+// --- 2a. GALAXY PLACEMENT ---
+// Moves the galaxy and black hole to the right half of wide screens, and back
+// to the centre on phones and when the black hole swallows the page.
+function GalaxyPlacement({ scrollProgress, children }: { scrollProgress: number; children: React.ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame((state, delta) => {
+    if (!ref.current) return;
+    const { width, aspect } = state.viewport;
+    const target = aspect > 1.1 && scrollProgress < 0.8 ? width * 0.24 : 0;
+    const k = 1 - Math.exp(-Math.min(delta, 0.1) * 3);
+    ref.current.position.x += (target - ref.current.position.x) * k;
+  });
+  return <group ref={ref}>{children}</group>;
+}
+
 // --- 2b. SPACE REFLECTIONS ---
 // A soft cyan / purple gradient (drawn on a canvas) that the chrome core reflects.
 // No photo, no extra file to download.
@@ -629,8 +656,11 @@ export default function Home() {
             <Stars radius={50} count={6000} factor={4} fade speed={1 + scrollProgress * 10} />
             <Sparkles count={100} scale={scrollProgress > 0.8 ? [5,5,50] : [10,10,10]} size={6} speed={scrollProgress > 0.8 ? 5 : 0.4} opacity={0.8} color="#00f0ff" />
             
-            <AstraGalaxy scrollProgress={scrollProgress} />
-            <BlackHoleCore scrollProgress={scrollProgress} />
+            {/* On wide screens the galaxy sits on the right, beside the hero text */}
+            <GalaxyPlacement scrollProgress={scrollProgress}>
+              <AstraGalaxy scrollProgress={scrollProgress} />
+              <BlackHoleCore scrollProgress={scrollProgress} />
+            </GalaxyPlacement>
             
             {/* ROBOT AVATAR (Visible only when chat is open) */}
             {isChatOpen && <AIAvatar isSpeaking={isSpeaking} />}
@@ -666,38 +696,21 @@ export default function Home() {
                                 <a href="https://www.upwork.com/freelancers/~01031ae12d25d4eae5?mp_source=share" target="_blank" rel="noopener noreferrer" className="px-8 py-4 border border-white/20 hover:border-green-500 text-white font-bold tracking-widest rounded-xl transition">HIRE ME ON UPWORK</a>
                             </div>
                         </motion.div>
-                        <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: 1 }} className="relative w-64 h-64 md:w-80 md:h-80 z-10">
-                            <div className="absolute inset-0 rounded-full border-2 border-cyan-500/50 animate-pulse"></div>
-                            <div className="absolute inset-2 rounded-full border border-purple-500/50"></div>
-                            <div className="w-full h-full rounded-full overflow-hidden border-4 border-white/10 relative z-10 shadow-2xl shadow-cyan-500/20">
-                                <img src="/images/me.jpg" alt="Ravindu" className="w-full h-full object-cover hover:scale-110 transition duration-500" />
-                            </div>
-                        </motion.div>
                     </div>
                     <motion.div animate={{ y: [0, 10, 0] }} transition={{ repeat: Infinity, duration: 2 }} className="absolute bottom-10 left-1/2 -translate-x-1/2 text-gray-500 text-sm tracking-widest z-20">
                         SCROLL TO DIVE IN
                     </motion.div>
                 </section>
 
-                {/* SKILLS */}
-                <section className="py-32 px-8 md:px-24 backdrop-blur-md bg-black/40 border-t border-b border-white/5">
-                    <h2 className="text-4xl font-bold mb-16 text-center tracking-wider text-green-400 drop-shadow-[0_0_10px_rgba(0,255,0,0.5)]">MY ARSENAL</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-                        <div className="p-8 border border-white/10 rounded-3xl bg-white/5 hover:border-cyan-500 transition group hover:-translate-y-2">
-                            <Code2 className="text-cyan-400 w-12 h-12 mb-6 group-hover:scale-110 transition" />
-                            <h3 className="text-2xl font-bold mb-4">Frontend Magic</h3>
-                            <p className="text-gray-400">Next.js, React, Three.js, GSAP. Immersive 3D experiences.</p>
-                        </div>
-                        <div className="p-8 border border-white/10 rounded-3xl bg-white/5 hover:border-purple-500 transition group hover:-translate-y-2">
-                            <Layers className="text-purple-400 w-12 h-12 mb-6 group-hover:scale-110 transition" />
-                            <h3 className="text-2xl font-bold mb-4">System Architecture</h3>
-                            <p className="text-gray-400">Laravel & Python. Scalable ERP systems.</p>
-                        </div>
-                        <div className="p-8 border border-white/10 rounded-3xl bg-white/5 hover:border-green-500 transition group hover:-translate-y-2">
-                            <Database className="text-green-400 w-12 h-12 mb-6 group-hover:scale-110 transition" />
-                            <h3 className="text-2xl font-bold mb-4">AI Integration</h3>
-                            <p className="text-gray-400">Python Chatbots & Automation.</p>
-                        </div>
+                {/* SKILLS: a figure made of stars in front of a galaxy, and the three skills (see app/ArsenalStars.tsx) */}
+                <section className="py-32 px-8 md:px-24 bg-black border-t border-b border-white/5 overflow-hidden">
+                    <h2 className="text-4xl font-bold mb-24 text-center tracking-wider text-green-400 drop-shadow-[0_0_10px_rgba(0,255,0,0.5)]">MY ARSENAL</h2>
+                    <div className="max-w-5xl mx-auto">
+                        <ArsenalStars skills={[
+                            { title: 'Frontend Magic', desc: 'Next.js, React, Three.js, GSAP. Immersive 3D experiences.' },
+                            { title: 'System Architecture', desc: 'Laravel & Python. Scalable ERP systems.' },
+                            { title: 'AI Integration', desc: 'Python Chatbots & Automation.' },
+                        ]} />
                     </div>
                 </section>
 
@@ -722,10 +735,17 @@ export default function Home() {
                                 <div className="flex flex-col md:flex-row gap-10 items-center">
                                     <div className="flex-1 space-y-6">
                                     <div className={`text-xs font-black tracking-widest px-4 py-2 rounded-full inline-block bg-gradient-to-r ${colors[index % colors.length]} text-black uppercase`}>{project.tech}</div>
-                                    <h3 className="text-5xl font-black text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-cyan-400 group-hover:to-purple-500 transition-all duration-500">{project.title}</h3>
+                                    <h3 className={`${project.longTitle ? 'text-[clamp(1.75rem,8.4vw,3rem)]' : 'text-5xl'} font-black text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-cyan-400 group-hover:to-purple-500 transition-all duration-500`}>{project.title}</h3>
                                     <p className="text-gray-400 text-lg leading-relaxed font-light">{project.desc}</p>
-                                    <div className="flex items-center gap-2 text-cyan-400 font-bold tracking-widest uppercase text-sm group/link">
+                                    <div className="flex flex-wrap items-center gap-x-8 gap-y-3 font-bold tracking-widest uppercase text-sm">
+                                        <span className="flex items-center gap-2 text-cyan-400 group/link">
                                             <Play size={16} className="group-hover/link:translate-x-1 transition" /> Watch Demo
+                                        </span>
+                                        {project.link !== "#" && (
+                                            <a href={project.link} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="flex items-center gap-2 text-white/80 hover:text-cyan-300 underline underline-offset-4 decoration-white/30 hover:decoration-cyan-300 transition">
+                                                Visit site <ExternalLink size={16} />
+                                            </a>
+                                        )}
                                     </div>
                                     </div>
                                     <div className="w-full md:w-2/5 aspect-video rounded-2xl bg-white/5 border border-white/10 overflow-hidden relative group-hover:border-cyan-500/50 transition duration-500 shadow-2xl">
@@ -769,6 +789,14 @@ export default function Home() {
         )}
       </AnimatePresence>
 
+      {/* LIVE PROJECT LINKS: always in the HTML (the main content is drawn only after the intro), shown below the last section once the intro is over. */}
+      <nav aria-label="Live projects" className={`relative z-30 bg-black border-t border-white/10 px-8 md:px-24 py-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-sm text-gray-400 ${hasArrived ? '' : 'invisible'}`}>
+        <span className="tracking-widest uppercase text-gray-500">Live projects</span>
+        {MY_PROJECTS.filter((p) => p.link !== "#").map((p) => (
+          <a key={p.id} href={p.link} target="_blank" rel="noopener noreferrer" className="hover:text-cyan-300 underline underline-offset-4 decoration-white/20 transition">{p.title}</a>
+        ))}
+      </nav>
+
       {/* MODAL */}
       <AnimatePresence>
         {selectedProject && (
@@ -791,11 +819,11 @@ export default function Home() {
                 </div>
                 <div className="flex flex-col justify-end">
                     {selectedProject.link !== "#" ? (
-                        <a href={selectedProject.link} target="_blank" className="group px-8 py-4 bg-cyan-600 hover:bg-cyan-500 text-black font-black tracking-widest rounded-xl flex items-center justify-center gap-3 transition w-full shadow-lg shadow-cyan-500/20">
+                        <a href={selectedProject.link} target="_blank" rel="noopener noreferrer" className="group px-8 py-4 bg-cyan-600 hover:bg-cyan-500 text-black font-black tracking-widest rounded-xl flex items-center justify-center gap-3 transition w-full shadow-lg shadow-cyan-500/20">
                             LAUNCH LIVE SITE <ExternalLink size={20} className="group-hover:translate-x-1 transition" />
                         </a>
                     ) : (
-                        <div className="px-8 py-4 bg-white/5 border border-white/10 text-gray-400 font-bold tracking-widest rounded-xl flex items-center justify-center gap-3 w-full opacity-50 cursor-not-allowed">INTERNAL SYSTEM (PRIVATE)</div>
+                        <div className="px-8 py-4 bg-white/5 border border-white/10 text-gray-400 font-bold tracking-widest rounded-xl flex items-center justify-center gap-3 w-full opacity-50 cursor-not-allowed">{selectedProject.linkNote ?? "INTERNAL SYSTEM (PRIVATE)"}</div>
                     )}
                 </div>
               </div>
